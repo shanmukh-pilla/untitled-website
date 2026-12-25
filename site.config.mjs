@@ -1,8 +1,10 @@
 // Change these and run "node build.mjs". Every page updates.
 export const name = 'Untitled';
+export const tagline = 'AI that moves your business forward';   // the home headline and page title
+export const motto = false;   // true once the line is final: adds it to the company profile and the design system
 export const url = '';        // the live address, e.g. https://example.com (used for SEO tags and the sitemap)
 export const email = '';      // contact address; while empty, the contact page says it is still to come
-export const linkedin = '';   // company page address
+export const linkedin = 'https://www.linkedin.com/company/untitledai/';   // company page address
 
 // where the company is
 export const place = { city: 'Visakhapatnam', short: 'Vizag', region: 'Andhra Pradesh, India', zone: 'Asia/Kolkata' };

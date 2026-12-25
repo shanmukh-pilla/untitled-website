@@ -1,6 +1,6 @@
 // node build.mjs  ->  docs/ (the website, ready for GitHub Pages) and preview/ (all pages in one file)
 import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
-import { name, url, place, email, linkedin } from './site.config.mjs';
+import { name, tagline, url, place, email, linkedin } from './site.config.mjs';
 import { LOGO, VIEW } from './src/art.mjs';
 import { pages } from './src/pages.mjs';
 import { icon } from './src/icons.mjs';
@@ -22,13 +22,13 @@ ${preview ? `<meta name="claude:search" content="Draft multi-page company websit
 <main>${body}</main>
 <footer><div class="in"><div class="brandside"><a class="logo" href="${L('home')}"><svg aria-hidden="true"><use href="#mark"/></svg>${name}</a><span class="social"><a href="${email ? 'mailto:' + email : L('contact')}" aria-label="Email">${icon('mail')}</a><a href="${linkedin || L('contact')}" aria-label="LinkedIn">${icon('linkedin')}</a></span></div><nav aria-label="Footer">${P.foot.map(c => `<div><b>${c[0]}</b>${c[1].map(x => `<a href="${x[1]}">${x[0]}</a>`).join('')}</div>`).join('')}</nav><p class="low">© ${new Date().getFullYear()} ${name}<span class="made">Made in ${place.short} <svg class="heart" viewBox="0 0 24 24" role="img" aria-label="with love"><path d="M12 20.500S3.500 15.300 3.500 9.300A4.500 4.500 0 0 1 12 7.200a4.500 4.500 0 0 1 8.500 2.100c0 6-8.500 11.200-8.500 11.200z" fill="currentColor"/></svg></span></p></div></footer>
 <div id="guide"><button id="ask" aria-label="Open the site assistant" title="Site assistant. Drag to move." aria-expanded="false" aria-controls="guide-box">${icon('spark')}</button><section id="guide-box" aria-label="Site assistant" hidden></section><script type="application/json">${JSON.stringify(P.guide).replace(/</g, '\\u003c')}</script></div>
-${/id="stage"/.test(body) ? '<script src="assets/three.min.js"></script>' : ''}${/id="tree"/.test(body) ? '<script src="assets/grow.js"></script>' : ''}${/id="stage"/.test(body) ? '<script src="assets/demo.js"></script>' : ''}${/class="live|id="intro"/.test(body) ? '<script src="assets/lines.js"></script>' : ''}${/id="list"|id="floorcalc"|id="workcalc"/.test(body) ? '<script src="assets/calc.js"></script>' : ''}<script src="assets/site.js"></script>
+${/id="stage"|id="land"/.test(body) ? '<script src="assets/three.min.js"></script>' : ''}${/id="land"/.test(body) ? '<script src="assets/land.js"></script>' : ''}${/id="stage"/.test(body) ? '<script src="assets/demo.js"></script>' : ''}${/class="live|id="intro"/.test(body) ? '<script src="assets/lines.js"></script>' : ''}${/id="list"|id="floorcalc"|id="workcalc"/.test(body) ? '<script src="assets/calc.js"></script>' : ''}<script src="assets/site.js"></script>
 </body></html>`;
 for (const d of ['docs', 'preview']) { mkdirSync(d, { recursive: true }); cpSync('src/assets', d + '/assets', { recursive: true }) }
 // a new address for each build, so browsers never mix old styles with new pages
 const stamp = Date.now().toString(36), fresh = h => h.replace(/("assets\/[\w.]+\.(?:css|js))"/g, `$1?v=${stamp}"`);
 const R = pages(real), O = pages(one);
-for (const [k, t, d, b] of R.list) { const f = real(k); writeFileSync('docs/' + f, fresh(shell(real, R, t ? `${t} | ${name}` : `${name}: AI that moves your business forward`, d, b, f))) }
+for (const [k, t, d, b] of R.list) { const f = real(k); writeFileSync('docs/' + f, fresh(shell(real, R, t ? `${t} | ${name}` : `${name} | ${tagline.replace(/\.$/, '')}`, d, b, f))) }
 writeFileSync('docs/.nojekyll', '');
 // the old address of the task time calculator
 writeFileSync('docs/repeat-work-calculator.html', '<!DOCTYPE html><meta charset="utf-8"><title>Task Time Calculator</title><meta http-equiv="refresh" content="0;url=task-time-calculator.html"><a href="task-time-calculator.html">Task Time Calculator</a>');
