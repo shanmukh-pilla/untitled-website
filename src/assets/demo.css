@@ -1,0 +1,44 @@
+/* Styles for the Plan to 3D demo, tablet concept and area calculator */
+#stage{position:relative;height:clamp(340px,62vh,640px);touch-action:pan-y;cursor:grab;overflow:hidden;transition:background .9s;user-select:none;-webkit-user-select:none}
+#stage:active{cursor:grabbing}#stage canvas{display:block;position:absolute;inset:0}
+#stage.inside{background:linear-gradient(#a9d3ee,#f3e9df 70%);border-radius:var(--r) 0 0 var(--r)}
+#flat{position:absolute;inset:6%;display:grid;place-items:center}#flat svg{max-width:100%;max-height:100%}
+.lab{position:absolute;left:0;top:0;pointer-events:none;color:var(--ink-fixed);font-size:14px;font-weight:650;line-height:1.15;text-align:center;white-space:nowrap}
+.lab span{display:block;font-weight:450}
+.dock{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end;padding:14px max(3vw,18px) 0 0}
+fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;font-size:14.5px;font-weight:550}
+.seg{display:inline-flex;background:var(--red-deep);border-radius:99px;padding:4px}
+.seg button{border:0;background:none;min-height:44px;padding:2px 17px;border-radius:99px;font-weight:600}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink-fixed)}
+.sw{display:flex;gap:8px}
+.sw button{width:46px;height:46px;border-radius:50%;border:3px solid var(--red);outline-offset:3px;box-shadow:0 0 0 2px #ffffff59;padding:0}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.demo{font-size:14.5px;padding-top:14px}
+#rooms{position:absolute;left:14px;bottom:14px;right:14px;display:flex;flex-wrap:wrap;gap:8px}
+#rooms[hidden]{display:none}
+#rooms button{border:0;min-height:44px;padding:2px 16px;border-radius:99px;background:#fff;color:var(--ink-fixed);font-weight:600}
+#rooms button[aria-pressed=true]{background:var(--ink-fixed);color:#fff}
+
+.tablet{margin-top:30px;background:#1b1113;border-radius:34px;padding:clamp(12px,1.8vw,22px);box-shadow:inset 0 0 0 2px #4d3a3e,0 30px 50px -28px #2a070e99}
+.screen{border-radius:16px;overflow:hidden;background:#fff;color:var(--ink-fixed);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+#tower{background:#bfe0f2;display:flex}#tower svg{width:100%;height:auto;align-self:end;display:block}
+.unit{cursor:pointer}.unit:focus{outline:none}.unit:focus-visible .hit{stroke:#2a070e;stroke-width:4}
+.info{padding:clamp(18px,2.6vw,34px);display:flex;flex-direction:column;gap:16px;justify-content:space-between}
+.info h4{margin:0;font-size:30px;line-height:1.1;font-weight:700;font-stretch:88%}
+.info svg{width:100%;max-height:280px}
+.info .btn{border:0;background:#cc1832;color:#fff}.info .btn:hover{background:#a90f27}
+.info .sw button{border-color:#fff;box-shadow:0 0 0 1.5px #c9a9af}.info .sw button[aria-pressed=true]{box-shadow:0 0 0 3px #2a070e}
+.info .foot{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:end;justify-content:space-between}
+
+.calc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap);align-items:stretch}
+.calc .seg{background:#2a070e22}.calc .seg button[aria-pressed=true]{background:#2a070e;color:#fff}
+.rm{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px 44px;gap:8px;margin-bottom:8px;align-items:center}
+.rm input{width:100%;min-height:46px;border:0;border-radius:9px;background:#fff;padding:4px 12px;font-size:16px;font-variant-numeric:tabular-nums}
+.rm button{border:0;background:none;width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1}.rm button:hover{background:#2a070e1c}
+.cap{font-size:14.5px;font-weight:600;margin:16px 0 6px}
+#add{border:2px solid #2a070e;background:none;color:inherit}#add:hover{background:#2a070e14}
+.sum{display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+#shapes{display:flex;align-items:flex-end;gap:5px;min-height:230px}@media(max-width:940px){#shapes{min-height:0}}
+#shapes div{background:#2a070e;color:#fff;font-size:14px;line-height:1.2;padding:8px;overflow:hidden;flex:none;border-radius:3px}
+.big{font-size:clamp(52px,7.4vw,104px);font-weight:750;font-stretch:80%;line-height:.9;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+

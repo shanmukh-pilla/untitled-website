@@ -1,0 +1,29 @@
+// node build.mjs  ->  docs/ (the website, ready for GitHub Pages) and preview/ (all pages in one file)
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { name, url } from './site.config.mjs';
+import { pages } from './src/pages.mjs';
+const real = (p, s) => (p == 'home' ? 'index' : p) + '.html' + (s ? `#${p}-${s}` : ''), one = (p, s) => '#' + p + (s ? '-' + s : '');
+const mark = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="-50 -50 100 100">' + [0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a})" fill="currentColor" d="M1-7C-16-14-25-32-13-43C-3-51 17-47 21-34C24-23 12-13 1-7Z"/>`).join('') + '</symbol></svg>';
+const caret = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.500l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const shell = (L, P, title, desc, body, file, preview) => `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+${preview ? `<meta name="claude:search" content="Draft multi-page company website for ${name}, a software company with AI products, tools and services. A live, code-drawn red hibiscus fills the first screen. Pages cover products with an interactive 3D apartment, a room area calculator, services, industries, use cases, the design system and contact. Corporate site, agency landing page.">\n` : ''}${url ? '' : '<meta name="robots" content="noindex">'}<meta name="description" content="${desc}"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">${url ? `<link rel="canonical" href="${url}/${file == 'index.html' ? '' : file}"><meta property="og:image" content="${url}/assets/img/hero.jpg">` : ''}
+<link rel="icon" href="assets/img/mark.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap">
+<link rel="stylesheet" href="assets/demo.css"><link rel="stylesheet" href="assets/style.css"></head>
+<body${preview ? ' data-preview="1"' : ''}>${mark}
+<header><div class="bar"><a class="logo" href="${L('home')}"><svg aria-hidden="true"><use href="#mark"/></svg>${name}</a>
+<nav aria-label="Main">${P.nav.map(([t, p, sub]) => sub ? `<div><button aria-expanded="false">${t}${caret}</button><div class="mega" hidden><div class="in"><a class="all" href="${L(p)}">All ${t.toLowerCase()}</a><ul>${sub.map(s => `<li><a href="${s[1]}"><b>${s[0]}</b><span>${s[2]}</span></a></li>`).join('')}</ul></div></div></div>` : `<a href="${L(p)}">${t}</a>`).join('')}<a class="only" href="${L('contact')}">Contact</a></nav>
+<a class="btn a" href="${L('contact')}">Contact us</a><button id="burger" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 26 18"><path d="M1 2h24M1 9h24M1 16h24" stroke="currentColor" stroke-width="2.500"/></svg></button></div></header>
+<main>${body}</main>
+<footer><div class="in"><div class="fg">${P.nav.filter(n => n[2]).map(n => `<div><h2>${n[0]}</h2>${n[2].map(s => `<a href="${s[1]}">${s[0]}</a>`).join('')}</div>`).join('')}<div><h2>Company</h2><a href="${L('usecases')}">Use cases</a><a href="${L('brand')}">Design system</a><a href="${L('contact')}">Contact</a></div></div>
+<p class="fine">Draft website, 2026</p><div class="wm" aria-hidden="true">${name}</div></div></footer>
+<script src="assets/flower.js"></script>${/id="stage"/.test(body) ? '<script src="assets/three.min.js"></script><script src="assets/demo.js"></script>' : ''}${/id="list"/.test(body) ? '<script src="assets/calc.js"></script>' : ''}<script src="assets/site.js"></script>
+</body></html>`;
+for (const d of ['docs', 'preview']) { mkdirSync(d, { recursive: true }); cpSync('src/assets', d + '/assets', { recursive: true }) }
+const R = pages(real), O = pages(one);
+for (const [k, t, d, b] of R.list) { const f = real(k); writeFileSync('docs/' + f, shell(real, R, t ? `${t} | ${name}` : `${name}: AI products, tools and services`, d, b, f)) }
+writeFileSync('docs/.nojekyll', '');
+if (url) writeFileSync('docs/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${R.list.map(p => `<url><loc>${url}/${p[0] == 'home' ? '' : real(p[0])}</loc></url>`).join('')}</urlset>`);
+writeFileSync('preview/index.html', shell(one, O, name + ' company website', O.list[0][2], O.list.map(p => `<div class="page" id="${p[0]}-page"${p[0] == 'home' ? '' : ' hidden'}>${p[3]}</div>`).join('\n'), 'index.html', true));
+console.log('Built', R.list.length, 'pages');
