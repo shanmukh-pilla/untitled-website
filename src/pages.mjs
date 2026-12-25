@@ -66,7 +66,7 @@ const terms = [['share', 'Integrated by design', 'Solutions connect to your exis
 const story = [['Every business runs on calls, emails, quotations and documents.', 4.000],
  ['Manual processing slows response times and puts revenue at risk.', 4.200],
  ['Our AI agents process each request, and your team approves critical decisions.', 4.900],
- ['We engineer every solution for your industry and integrate it with your systems.', 4.800],
+ ['Every product adapts to your industry and connects to the systems you already use.', 5.146122],
  [`${name}. ${tagline.replace(/\.$/, '')}.`, 2.900]];
 const playIcon = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.500v13l11-6.500z" fill="currentColor"/></svg>';
 const intro = `<div id="intro"><canvas aria-hidden="true"></canvas><b>${name}</b><button id="skip">Skip</button></div>`;
@@ -78,7 +78,7 @@ const pbar = (k, m, links, btn) => { const l = links.map(x => `<a href="${L(x[2]
 const nameOf = Object.fromEntries([...products, ...tools].map(x => [x[0], x[1]]));
 
 // how our agents work, as moving icons
-const pipeline = live('agent', `Outline drawing: calls, emails, quotes and forms go to ${name} AI. Your team approves the result, then the reply is sent, the follow-up is booked and the CRM is updated.`);
+const pipeline = live('agent', `Outline drawing: calls, emails, quotes and forms go to ${name}. Your team approves the result, then the reply is sent, the follow-up is booked and the CRM is updated.`);
 // floor and wall choices for the interior drawing
 const picker = `<div class="opts"><fieldset data-set="floor"><legend>Flooring</legend><div>${[['Tile', '#e3e9e7'], ['Oak', '#e7cfa3'], ['Walnut', '#b98a62'], ['Marble', 'linear-gradient(135deg,#fff 45%,#c9d2d6 48%,#fff 54%)']].map((x, i) => `<button aria-pressed="${i == 1}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join('')}</div></fieldset>
  <fieldset data-set="wall"><legend>Walls</legend><div>${[['White', '#fff'], ['Sky', '#b9dcf0'], ['Mint', '#c3e6cd'], ['Sand', '#ecdcc4']].map((x, i) => `<button aria-pressed="${i == 1}"><i style="background:${x[1]}"></i>${x[0]}</button>`).join('')}</div></fieldset></div>`;
@@ -86,7 +86,7 @@ const interior = (cls = '', second = 'Overview') => `<div class="room ${cls}">${
 const preview = i => live(['home', 'tower'][i], ['A sample apartment changing from floor plan to 3D', 'A sample apartment building with one unit selected'][i], [], 'auto');
 const caps = list => `<div class="caps">${list.map(x => `<${x[3] ? `a href="${x[3]}"` : 'div'} class="rv">${icon(x[0], 'lg')}<h3>${x[1]}</h3><p>${x[2]}</p></${x[3] ? 'a' : 'div'}>`).join('')}</div>`;
 const home = `${intro}
-<section class="hero" id="hero"><div class="lines"><div class="say"><h1>${tagline.replace('AI-native', '<span class="nb">AI-native</span>')}</h1><p>${name} develops AI products for property, customer communication and operations. They connect to the systems your teams already use.</p><div class="acts">${go(L('products'), 'Explore products', 'a')}<button class="btn ghost" id="play">${playIcon}<span>Watch the overview</span></button></div></div>
+<section class="hero" id="hero"><div class="lines"><div class="say"><h1>${tagline.replace('AI-native', '<span class="nb">AI-native</span>')}</h1><p>${name} builds products, solutions and tools with AI at the centre, connected to the systems your teams already use.</p><div class="acts">${go(L('products'), 'Explore products', 'a')}<button class="btn ghost" id="play">${playIcon}<span>Watch the overview</span></button></div></div>
  <div class="telling-box"><p class="tale" id="tale" aria-live="polite"></p><div class="player" id="player" hidden><ol aria-hidden="true">${story.map(() => '<li><i></i></li>').join('')}</ol><button id="mute">Sound off</button><button id="stop">Skip</button></div></div></div>
  <canvas id="land" aria-hidden="true"></canvas></section>
 <script type="application/json" id="lines">${JSON.stringify(story)}</script>
@@ -193,7 +193,7 @@ const contact = `<section class="phead talk"><div class="in"><div><h1>Contact ou
 <div class="desk">${[['mail', 'Email', email, email && 'mailto:' + email, 'Address available shortly'], ['linkedin', 'LinkedIn', name, linkedin, 'Company page available shortly'], ['pin', place.city, place.region, '', '']].map(x => `<${x[3] ? `a href="${x[3]}"` : 'div'}>${icon(x[0], 'lg')}<span><b>${x[1]}</b>${x[3] || !x[4] ? x[2] : x[4]}</span></${x[3] ? 'a' : 'div'}>`).join('')}${email ? `<form id="brief" data-to="${email}"><label>Full name<input name="who" required autocomplete="name"></label><label>Company<input name="firm" autocomplete="organization"></label><label>Project requirements<textarea name="job" rows="4" required></textarea></label><button class="btn a">Compose email</button></form>` : ''}</div></div></section>
 <section class="band"><div class="in split"><h2>Frequently asked questions</h2>${faq(questions)}</div></section>`;
 
-const about = `<section class="phead shore"><div class="in"><div><h1>An <span class="nb">AI-native</span> product company</h1><p>${name} develops software with AI at its core, for businesses in India and international markets.</p></div><figure>${vizag}<figcaption>${place.city}, India</figcaption></figure></div></section>
+const about = `<section class="phead shore"><div class="in"><div><h1>An <span class="nb">AI-native</span> product company</h1><p>AI is the central force behind every product, solution and tool we build, for businesses in India and international markets.</p></div><figure>${vizag}<figcaption>${place.city}, India</figcaption></figure></div></section>
 <section class="band promise flat"><div class="in"><h2>AI at the core of every product, solution and release</h2>${caps([['cube', 'Products', 'HomeCanvas interprets floor plans, generates 3D models and applies changes requested in natural language.'], ['spark', 'Solutions', 'AI agents answer, classify and draft, so your specialists can focus on customers.'], ['window', 'Engineering', 'AI-assisted design, development and testing shorten the path to production.']])}</div></section>
 <section class="band"><div class="in split"><h2>Operating principles</h2><div class="rows">${[['growth', 'Outcome before technology', 'Each product starts with a measurable business objective.'], ['person', 'Accountable automation', 'Your team retains authority over decisions that carry risk.'], ['ledger', 'Transparent scope', 'Deliverables, responsibilities and cost are documented before development begins.']].map(x => `<div><h3>${icon(x[0])}${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div></div></section>
 <section class="band flush"><div class="in split"><h2>Long-term direction</h2><div><p class="big-p">A portfolio of AI products that supports core operations across multiple industries.</p><p class="links"><a href="${L('products')}">Products</a><a href="${L('tools')}">Tools</a><a href="${L('services')}">Solutions</a><a href="${L('brochure')}">Company profile</a></p></div></div></section>

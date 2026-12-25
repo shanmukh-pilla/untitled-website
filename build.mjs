@@ -9,11 +9,13 @@ const file = { home: 'index', salestablet: 'sales-tablet', roomarea: 'room-area-
 const real = (p, s) => (file[p] || p) + '.html' + (s ? `#${p}-${s}` : ''), one = (p, s) => '#' + p + (s ? '-' + s : '');
 const mark = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="${VIEW}"><path fill="currentColor" d="${LOGO}"/></symbol></svg>`;
 const caret = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.500l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+// a new address for each build, so browsers never mix old styles or icons with new pages
+const stamp = Date.now().toString(36);
 const shell = (L, P, title, desc, body, file, preview) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${title}</title>
 ${preview ? `<meta name="claude:search" content="Draft multi-page company website for ${name}, an AI company with products, tools and services. Sky blue and green design with animated outline drawings. Pages cover products with an interactive 3D apartment, a room area calculator, services, industries, use cases, the design system and contact. Corporate site, agency landing page.">\n` : ''}${url ? '' : '<meta name="robots" content="noindex">'}<meta name="description" content="${desc}"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">${url ? `<link rel="canonical" href="${url}/${file == 'index.html' ? '' : file}"><meta property="og:image" content="${url}/assets/img/share.jpg">` : ''}
-<link rel="icon" href="assets/img/mark.svg"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..600&display=swap">
+<link rel="icon" href="assets/img/favicon.svg?v=${stamp}" type="image/svg+xml"><link rel="icon" href="assets/img/favicon-48.png?v=${stamp}" sizes="48x48" type="image/png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png?v=${stamp}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300..600&display=swap">
 <link rel="stylesheet" href="assets/demo.css"><link rel="stylesheet" href="assets/style.css">${/id="intro"/.test(body) && !preview ? `<script>try{if(!sessionStorage.opened&&!location.hash&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.add('opening');setTimeout(function(){document.documentElement.classList.remove('opening')},6000)}}catch(e){}</script>` : ''}</head>
 <body${preview ? ' data-preview="1"' : ''}>${mark}
 <header><div class="bar"><a class="logo" href="${L('home')}"><svg aria-hidden="true"><use href="#mark"/></svg>${name}</a>
@@ -25,8 +27,7 @@ ${preview ? `<meta name="claude:search" content="Draft multi-page company websit
 ${/id="stage"|id="land"/.test(body) ? '<script src="assets/three.min.js"></script>' : ''}${/id="land"/.test(body) ? '<script src="assets/land.js"></script>' : ''}${/id="stage"/.test(body) ? '<script src="assets/demo.js"></script>' : ''}${/class="live|id="intro"/.test(body) ? '<script src="assets/lines.js"></script>' : ''}${/id="list"|id="floorcalc"|id="workcalc"/.test(body) ? '<script src="assets/calc.js"></script>' : ''}<script src="assets/site.js"></script>
 </body></html>`;
 for (const d of ['docs', 'preview']) { mkdirSync(d, { recursive: true }); cpSync('src/assets', d + '/assets', { recursive: true }) }
-// a new address for each build, so browsers never mix old styles with new pages
-const stamp = Date.now().toString(36), fresh = h => h.replace(/("assets\/[\w.]+\.(?:css|js))"/g, `$1?v=${stamp}"`);
+const fresh = h => h.replace(/("assets\/[\w.]+\.(?:css|js))"/g, `$1?v=${stamp}"`);
 const R = pages(real), O = pages(one);
 for (const [k, t, d, b] of R.list) { const f = real(k); writeFileSync('docs/' + f, fresh(shell(real, R, t ? `${t} | ${name}` : `${name} | ${tagline.replace(/\.$/, '')}`, d, b, f))) }
 writeFileSync('docs/.nojekyll', '');
