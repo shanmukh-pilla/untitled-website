@@ -13,41 +13,18 @@ addEventListener('keydown', e => { if (e.key == 'Escape') { close(); menu(false)
 $('.chips')?.addEventListener('click', e => { const k = e.target.dataset.k; if (k === undefined) return;
   $$('.chips button').forEach(b => b.setAttribute('aria-pressed', b == e.target)); e.target.closest('.in').querySelectorAll('.case').forEach(c => c.hidden = k && c.dataset.ind != k) });
 const hero = $('#hero');
-/* the story: it starts by itself after the opening, once a visit, and again from "Watch the overview".
-   Browsers keep a page silent until the first tap or key, so the sound joins in at that moment if it has to. */
-const root = document.documentElement, tale = {};
-{ const at = [], GAP = .75, lines = hero ? JSON.parse($('#lines').textContent) : []; const flow = n => { if (tale.shown != n) { tale.shown = n; tale.focus?.(n) } }; lines.reduce((a, l) => (at.push(a), a + l[1] + GAP), .5);
-  const end = at.at(-1) + lines.at(-1)?.[1] + 1.4; let music, voice, mute = false, locked = false, from = 0, now = -1, s = 0;
-  const label = () => { const b = $('#mute'); b.textContent = locked && !mute ? 'Tap for sound' : mute ? 'Sound on' : 'Sound off'; b.classList.toggle('call', locked && !mute) };
-  const line = () => { const a = voice[now], d = s - at[now]; if (!a || d > lines[now][1]) return; a.currentTime = Math.max(0, d); a.play().catch(() => { locked = true; label() }) };
-  const unlock = e => { if (!locked || !tale.on) return; if (e.target.closest?.('#mute')) e.stopPropagation(), e.preventDefault(); locked = false; music.play().catch(() => {}); voice.forEach((a, i) => { if (i != now) a.play().then(() => i != now && a.pause()).catch(() => {}) }); line(); label() };
-  addEventListener('click', unlock, true); addEventListener('keydown', e => e.key != 'Escape' && unlock(e), true);
-  tale.start = auto => { if (tale.on) return; from = 0; now = -1; music ||= Object.assign(new Audio('assets/audio/music.mp3'), { loop: true }); voice ||= lines.map((l, i) => Object.assign(new Audio(`assets/audio/story-${i + 1}.mp3`), { preload: 'auto' })); music.currentTime = 0; music.volume = 0; for (const a of [music, ...voice]) a.muted = mute;
-    locked = false; music.play().catch(() => { locked = true; label() }); label(); hero.classList.add('telling'); root.classList.add('telling'); flow(0); $('#player').hidden = false; if (!auto) { $('#mute').focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'smooth' }) } tale.on = true; tale.wake?.() };
-  tale.step = t => { from ||= t; s = (t - from) / 1000 * (tale.speed || 1) + (tale.skip || 0); if (s > end) return tale.end(true); music.volume = Math.max(0, Math.min(.3, s * .12, (end - s) * .25));
-    const i = Math.max(0, at.findLastIndex(a => s >= a)), text = $('#tale'); if (i != now && s >= at[0]) { voice[now]?.pause(); now = i; text.classList.remove('on'); setTimeout(() => { if (!tale.on) return; text.textContent = lines[i][0]; text.classList.add('on') }, i ? 240 : 0); if (!locked) line() }
-    $$('#player i').forEach((b, j) => b.style.width = Math.max(0, Math.min(1, (s - at[j]) / (lines[j][1] + GAP))) * 100 + '%');
-    flow(s < at[0] + .1 ? 0 : now + 1) };
-  tale.end = done => { if (!tale.on) return; tale.on = false; voice.forEach(a => a.pause()); const fade = setInterval(() => { if (tale.on) return clearInterval(fade); music.volume = Math.max(0, music.volume - .03); if (!music.volume) { music.pause(); clearInterval(fade) } }, 60); hero.classList.remove('telling'); root.classList.remove('telling'); tale.shown = 0; tale.focus?.(0); $('#tale').classList.remove('on'); $('#player').hidden = true; if (done === 'key') $('#play').focus({ preventScroll: true }) };
-  if (hero) { $('#play').onclick = () => tale.start(); $('#stop').onclick = () => tale.end(true); $('#mute').onclick = () => { if (locked) return; mute = !mute; for (const a of [music, ...voice]) a.muted = mute; label() };
-    addEventListener('keydown', e => { if (e.key == 'Escape') tale.end('key') }); document.addEventListener('visibilitychange', () => { if (document.hidden) tale.end() }) } }
-/* the 3D scene on the home page, and the moving icons further down */
+const root = document.documentElement;
+/* the company video opens in a window above the page */
+{ const film = $('#film'), v = film?.querySelector('video'); if (film) { $('#play').onclick = () => { film.showModal(); document.body.style.overflow = 'hidden'; v.currentTime = 0; v.play().catch(() => {}) }; $('#shut').onclick = () => film.close(); film.onclick = e => { if (e.target == film) film.close() }; film.onclose = () => { v.pause(); document.body.style.overflow = '' } } }
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const startHero = () => { let go = false; const tick = t => { if (!tale.on) return go = false; tale.step(t); requestAnimationFrame(tick) }; tale.wake = () => { if (!go) { go = true; requestAnimationFrame(tick) } }; new IntersectionObserver(e => { if (!e[0].isIntersecting) tale.end() }).observe(hero);
-};
-/* the landscape: on the home page it also follows the overview. Without 3D support the painted background stays */
-const startLand = () => { const cv = $('#land'), small = innerWidth < 760, figure = !hero; let scene, seen = false, on = false; try { scene = land(cv, { still: still || figure, small, low: figure ? 1.600 : undefined }) } catch (e) { cv.remove(); return }
-  /* on a slow device: less grass first, then every third frame */
-  let from = 0, count = 0, slow = 0, skip = 0;
-  const pace = t => { if (slow > 1 || document.hidden) return; if (!from || t - from > 9000) { from = t; count = 0; return } if (++count == 40) { if ((t - from) / 40 > 38) { slow++; scene.lite() } from = 0 } };
-  const frame = t => { if (!seen) { from = 0; return on = false } if (!root.classList.contains('opening') || root.classList.contains('leaving')) { pace(t); if (slow < 2 || !(skip++ % 3)) scene.draw(t) } requestAnimationFrame(frame) };
-  new ResizeObserver(() => { if (!cv.clientWidth) return; scene.size(cv.clientWidth, cv.clientHeight, Math.min(small ? 2 : 1.500, devicePixelRatio)); scene.draw(1000, still) }).observe(cv); new IntersectionObserver(e => { seen = e[0].isIntersecting; if (seen && !on && !still) { on = true; requestAnimationFrame(frame) } }).observe(cv);
-  if (hero) { hero.addEventListener('pointermove', e => scene.point((e.clientX / innerWidth - .5) * 1.600)); tale.focus = n => { scene.show(n); if (still) scene.draw(1000, true) } } };
+const icons = () => JSON.parse($('#glyphs').textContent);
+/* the mountains stay a little behind while the page scrolls */
+if (hero && !still) addEventListener('scroll', () => { if (scrollY < innerHeight * 1.200) $('.view').style.transform = `translateY(${scrollY * .14}px)` }, { passive: true });
 /* outline drawings: they draw themselves, change view on their own until someone picks one, and react to the pointer */
 $$('.live').forEach(box => { const cv = box.querySelector('canvas'), kind = box.dataset.kind, tabs = [...box.querySelectorAll('.seg button')], auto = box.classList.contains('auto'), dark = !!box.dataset.dark, n = { home: 4, sun: 3, finish: 4, tower: 3, interior: 1 }[kind] || 1; let l, seen = false, on = false, next = 0, k = 0, held = false, drag = null, moved = 0;
   const go = i => { k = i; l.go(i); tabs.forEach((b, j) => b.setAttribute('aria-pressed', j == i)); next = 0; if (still) for (let j = 0; j < 3; j++) l.draw(1000, true) };
   const frame = t => { if (!seen) return on = false; next ||= t + (kind == 'home' ? 4200 : 3800); if (t > next && !held && n > 1) go((k + 1) % n); l.draw(t); requestAnimationFrame(frame) };
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (!seen) return; if (!l) { l = kind == 'field' ? field(cv, still) : lines(cv, kind, { still, dark }); new ResizeObserver(() => { if (!cv.clientWidth) return; l.size(cv.clientWidth, cv.clientHeight, Math.min(2, devicePixelRatio)); l.draw(kind == 'walk' ? 9000 : 1000, still) }).observe(cv); if (dark && n > 1) { l.go(kind == 'home' ? 1 : 0); k = kind == 'home' ? 1 : 0; held = true } if (still && auto) go(1) } if (!on && !still) { on = true; next = 0; requestAnimationFrame(frame) } }, { rootMargin: '60px' }).observe(box);
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; if (!seen) return; if (!l) { l = kind == 'field' ? field(cv, still) : kind == 'agent' ? flow(cv, icons(), kind, still) : lines(cv, kind, { still, dark }); new ResizeObserver(() => { if (!cv.clientWidth) return; l.size(cv.clientWidth, cv.clientHeight, Math.min(2, devicePixelRatio)); l.draw(kind == 'walk' ? 9000 : 1000, still) }).observe(cv); if (dark && n > 1) { l.go(kind == 'home' ? 1 : 0); k = kind == 'home' ? 1 : 0; held = true } if (still && auto) go(1) } if (!on && !still) { on = true; next = 0; requestAnimationFrame(frame) } }, { rootMargin: '60px' }).observe(box);
   if (kind == 'interior') box.parentNode.querySelectorAll('[data-set]').forEach(f => f.onclick = e => { const b = e.target.closest('button'); if (!b || !l) return; const all = [...f.querySelectorAll('button')]; all.forEach(x => x.setAttribute('aria-pressed', x == b)); l.finish(f.dataset.set, all.indexOf(b)); if (k) go(0); else if (still) for (let j = 0; j < 2; j++) l.draw(1000, true) });
   const slate = box.closest('.slate'), room = slate?.querySelector('.room'), inside = on => { slate.classList.toggle('inside', on); tabs.forEach((b, j) => b.setAttribute('aria-pressed', on ? j == 3 : j == k)) };
   if (room && kind == 'interior') { tabs[1].onclick = () => slate.dispatchEvent(new Event('leave')); return }
@@ -60,12 +37,8 @@ $$('.live').forEach(box => { const cv = box.querySelector('canvas'), kind = box.
 if (!still) { document.documentElement.classList.add('move'); const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' }); $$('.rv').forEach(e => io.observe(e)) }
 $('#print')?.addEventListener('click', () => print());
 $('#brief')?.addEventListener('submit', e => { e.preventDefault(); const f = e.target, d = Object.fromEntries(new FormData(f)); location.href = `mailto:${f.dataset.to}?subject=${encodeURIComponent('Project enquiry' + (d.firm ? ' from ' + d.firm : ''))}&body=${encodeURIComponent(d.job + '\n\n' + d.who)}` });
-/* the opening: the logo is drawn as an isometric solid, turns to face the visitor and moves to its place in the header; then the overview begins */
-const opening = () => { const box = $('#intro'), cv = box.querySelector('canvas'), l = lines(cv, 'logo', { steer: true, w: 2, w0: 13, h0: 12.5 }), a = $('header .logo svg').getBoundingClientRect(), ease = x => { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2 }, mix = (p, q, k) => p + (q - p) * k; let t0 = 0, done = false; document.body.style.overflow = 'hidden'; l.size(innerWidth, innerHeight, Math.min(2, devicePixelRatio)); const S = l.home();
-  const leave = skip => { if (done) return; done = true; try { sessionStorage.opened = 1 } catch (e) {} document.body.style.overflow = ''; root.classList.remove('opening', 'leaving'); if (skip !== true) setTimeout(() => tale.start(true), 900) };
-  const frame = t => { if (done) return; t0 ||= t; const s = (t - t0) / 1000, turn = ease((s - 1.250) / .85), fill = ease((s - .75) / .6); if (s > 1.500) root.classList.add('leaving'); if (s > 2.150) return leave();
-    const z = a.height / 92 * 22, X = a.left + a.width / 2, Y = a.top + a.height / 2; l.set({ yaw: mix(52 - 18 * Math.min(1, s / 1.2), 0, turn), pitch: mix(30, 0, turn), dist: 3.6, x: 0, y: 0, h0: mix(1.500, 2.045, turn), zoom: mix(S.zoom, z, turn), ox: (X / innerWidth - .5) * turn, oy: (Y / innerHeight - .5) * turn, deep: 1 - turn, full: fill, base: 1 - ease((s - 1.1) / .45), flat: turn }); l.draw(t); requestAnimationFrame(frame) };
-  requestAnimationFrame(frame); setTimeout(leave, 5000); $('#skip').onclick = () => leave(true); addEventListener('keydown', e => { if (e.key == 'Escape') leave(true) }) };
+/* the opening is drawn by the style sheet; a click or a key ends it early */
+if (root.classList.contains('opening')) { try { sessionStorage.opened = 1 } catch (e) {} const leave = () => root.classList.remove('opening'); addEventListener('pointerdown', leave, { once: true }); addEventListener('keydown', leave, { once: true }) }
 $$('.here a').forEach(a => a.addEventListener('click', () => a.closest('details').open = false)); document.addEventListener('click', e => $$('.here[open]').forEach(d => { if (!d.contains(e.target)) d.open = false }));
 /* the guide: asks what a visitor needs and points to the page. Everything happens in the browser. */
 { const g = $('#guide'), box = $('#guide-box'), btn = $('#ask'), data = JSON.parse(g.querySelector('script').textContent), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e };
@@ -83,7 +56,7 @@ $$('.here a').forEach(a => a.addEventListener('click', () => a.closest('details'
   const back = () => { try { const p = JSON.parse(sessionStorage.guide || 'null'); if (p) place(p[0] * innerWidth, p[1] * innerHeight) } catch (e) {} }; back(); addEventListener('resize', back);
   btn.onclick = () => { if (moved) return moved = false; open(box.hidden) }; addEventListener('keydown', e => { if (e.key == 'Escape' && !box.hidden) { open(false); btn.focus({ preventScroll: true }) } }); document.addEventListener('click', e => { if (!box.hidden && !e.composedPath().includes(g)) open(false) }) }
 /* start the interactive parts when their page is on screen */
-const boot = () => { if ($('#land')?.offsetParent && !boot.t) { boot.t = 1; startLand() } if (hero?.offsetParent && !boot.w) { boot.w = 1; startHero(); if (root.classList.contains('opening')) opening() } if ($('#stage')?.offsetParent && !boot.a) { boot.a = 1; startDemo() } if ($('#list')?.offsetParent && !boot.b) { boot.b = 1; startCalc() } if (($('#floorcalc') || $('#workcalc')) && !boot.c) { boot.c = 1; startSums() } };
+const boot = () => {  if ($('#stage')?.offsetParent && !boot.a) { boot.a = 1; startDemo() } if ($('#list')?.offsetParent && !boot.b) { boot.b = 1; startCalc() } if (($('#floorcalc') || $('#workcalc')) && !boot.c) { boot.c = 1; startSums() } };
 /* one-page preview: show the page named in the address */
 if (document.body.dataset.preview) {
   const show = first => { const h = location.hash.slice(1) || 'home', k = h.split('-')[0], page = document.getElementById(k + '-page') || $('#home-page');

@@ -9,9 +9,11 @@ Static site, no dependencies. Edit, then run `node build.mjs`.
 - `src/art.mjs`: the logo and its construction drawing, the HomeCanvas logo and the Vizag line drawing.
 - `src/assets/logo/`: the logo as transparent SVG files, and all of them in one zip.
 - `src/assets/site.js`: menus, the opening, the story and the guide ("How can we help?"). The story and guide words are in `src/pages.mjs`.
-- `src/assets/audio/`: music and narration. The voice is computer-made (Kokoro, Apache 2.0). If the story words change, record the line again.
-- `src/assets/grow.js`: the growing tree on the home page and the scenes of the overview, drawn as outlines.
 - `src/assets/lines.js`: the animated outline drawings (apartment, building, logo) used on product pages, closing blocks and in the opening.
 - `src/assets/demo.js`, `calc.js`: the HomeCanvas live demo and the free tools.
 - `docs/`: the built site. GitHub Pages serves this folder.
 - `preview/`: the same pages in one file, for private review.
+
+- `src/assets/flow.js`: icon scenes in outlines, on the AI agents card and in the company video.
+- `tools/film.html`, `tools/film.mjs`: the company video. `node tools/film.mjs` draws it again after a change.
+- `tools/mountains.html`: draws the mountain landscape of the home page.
