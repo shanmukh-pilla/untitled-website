@@ -129,6 +129,7 @@ box.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag
 box.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(S.view=='plan'&&Math.hypot(dx,dy)<8)return;drag=[e.clientX,e.clientY];turn(dx,dy)});
 for(const n of['pointerup','pointercancel'])box.addEventListener(n,()=>drag=null);
 box.addEventListener('keydown',e=>{const d={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(d&&e.target==box){e.preventDefault();turn(...d)}});
+const day=$('#sun'),warm=C('#ffb070'),noon=C('#fff3e2');const shine=()=>{const v=+day.value,a=(v-6)/13*Math.PI,up=Math.sin(a);sun.position.set(6+Math.cos(a)*20,2.2+up*14,4+11*(.45+.55*up));sun.color.copy(warm).lerp(noon,Math.min(1,up*1.25));sun.intensity=.3+up*.42;hemi.intensity=.42+up*.24;$('#hour').textContent=`${Math.floor(v)}:${String(v%1*60).padStart(2,'0')}`;ask()};day.oninput=shine;shine();
 $('#flat').remove();has3D=true};
 
 /* ---------- Controls ---------- */
