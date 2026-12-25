@@ -1,4 +1,4 @@
-import { icon, names, muggu } from './icons.mjs';
+import { icon, names } from './icons.mjs';
 import { name, email, linkedin, place, homecanvas, clients } from '../site.config.mjs';
 // L(page, section) writes a link that works in the real site and in the one-page preview.
 export const pages = L => {
@@ -26,7 +26,7 @@ const ic = { assistants: 'chat', automation: 'loop', property3d: 'cube', apps: '
 const nm = Object.fromEntries(services.map(s => [s[0], s[1]]));
 const go = (href, t, c = '') => `<a class="btn ${c}" href="${href}">${t}</a>`;
 const arrow = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-const head = (h, p, pic, tone = 'dark') => `<section class="phead ${tone}" data-tone="${tone}"><div class="view" style="background-image:url(assets/img/${pic}.jpg)"></div><div class="in"><h1>${h}</h1><p>${p}</p></div></section>`;
+const head = (h, p) => `<section class="phead"><div class="in"><h1>${h}</h1><p>${p}</p></div></section>`;
 const cta = (h, p) => `<section class="cta"><div class="in"><h2>${h}</h2><div><p>${p}</p>${go(L('contact'), 'Contact us', 'a')}</div></div></section>`;
 const flow = c => `<article class="case" data-ind="${c[1]}"><div><h3>${c[0]}</h3><a href="${L('industries', c[1])}">${c[2]}</a></div><ol>${c[3].map((s, i) => `<li${s[0] == '*' ? ' class="you"' : ''}><b>${s[0] == '*' ? 'A person decides' : s[0] == '>' ? 'The result' : i ? 'Software does' : 'It starts when'}</b>${s.replace(/^[*>]/, '')}</li>`).join('')}</ol></article>`;
 
@@ -38,31 +38,24 @@ const nav = [
 
 const steps = [['Talk', 'You describe one job that takes too much time.'], ['Pilot', 'We build a small working version for an agreed price.'], ['Build', 'If it helps, we extend it in short steps.'], ['Run', 'We keep it working and report what it changes.']];
 const grow = `<ol class="grow">${steps.map((s, i) => `<li><img src="assets/img/tree-${i + 1}.webp" alt="" width="600" height="600" loading="lazy"><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol>`;
-const story = [
- ['h1', 'AI and software for growing businesses', 'We build AI products, assistants and 3D tools. Start with one small job and grow from there.'],
- ['h2', 'It starts below the surface', 'Calls, emails, forms and spreadsheets. The quiet work that holds everything up.'],
- ['h2', 'We begin with one job', 'One assistant, or one small app, built to carry real work.'],
- ['h2', 'When it helps, it branches out', 'Into products, services and tools the whole team can use.'],
- ['h2', 'When the day ends, it keeps working', 'So people can do the part that needs people.']];
-const said = ['Every business is a living thing. This is the story of how one grows.', 'It starts below the surface. With calls, emails, forms and spreadsheets. The quiet work that holds everything up.', 'We begin with one job. One assistant, or one small app, built to carry real work.', 'When it helps, it branches out, into products, services and tools the whole team can use.', 'And when the day ends, it keeps working, so people can do the part that needs people. Proudly built in Vizag.'];
-const play = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3.500v13l11-6.500z" fill="currentColor"/></svg>';
-const clientList = `<section class="band clients"><div class="in"><h2>Clients</h2><div class="wall">${clients.map(c => `<${c[2] ? `a href="${c[2]}" target="_blank" rel="noopener"` : 'div'} class="cl"><img src="assets/img/clients/${c[1]}" alt="${c[0]}" loading="lazy"></${c[2] ? 'a' : 'div'}>`).join('')}<a class="cl you" href="${L('contact')}">${icon('seed')}<span>Your company</span></a></div></div></section>`;
+const row = clients.map(c => `<li><img src="assets/img/clients/${c[1]}" alt="${c[0]}"></li>`).join('');
+const trusted = `<section class="trust"><p>Trusted by teams in construction, energy, training and risk</p><div class="roll"><ul>${row}</ul><ul aria-hidden="true">${row.replace(/alt="[^"]*"/g, 'alt=""')}</ul></div></section>`;
+const terms = [['loop', 'Works with what you have', 'We connect to the tools your team already uses before we suggest replacing any.'], ['person', 'People approve what matters', 'Software prepares the work. A person signs off the step that carries the risk.'], ['key', 'You own the result', 'The plan for custom work is that accounts and code belong to you, agreed in writing.']];
 const home = `
-<section class="story" id="story" aria-label="How a business grows"><div class="scene"><canvas id="grove" aria-hidden="true"></canvas><i class="veil"></i><p class="caption" id="caption" aria-live="off"></p>
- <div class="sound"><button id="play" aria-pressed="false">${play}<span>Play the story</span></button><button id="mute" hidden>Sound off</button></div><ol class="dots" aria-hidden="true">${story.map(() => '<li></li>').join('')}</ol></div>
- ${story.map((c, i) => `<div class="chap" data-say="${said[i]}"><div class="in"><div class="say${i > 2 || i == 1 ? ' lit' : ''}"><${c[0]}>${c[1]}</${c[0]}><p>${c[2]}</p>${i == 0 || i == 4 ? go(L(i ? 'contact' : 'products'), i ? 'Contact us' : 'See our products', 'a') : ''}</div></div></div>`).join('')}</section>
-${clientList}<section class="band flush"><div class="in"><h2>Products</h2><div class="shelf"><a class="card wide" href="${L('products', 'plan')}"><div><h3>HomeCanvas</h3><p>Turn a floor plan into a 3D home. Follow the sunlight, try floors, wall colours and furniture, then walk through it.</p><span class="more">See HomeCanvas ${arrow}</span></div><img src="assets/img/apartment.webp" alt="3D model of a sample apartment" width="1100" height="760" loading="lazy"></a>
- <a class="card" href="${L('products', 'tablet')}">${icon('tablet')}<h3>Sales tablet</h3><p>Planned. The same homes, on a tablet in the sales office.</p>${arrow}</a><a class="card" href="${L('tools')}">${icon('ruler')}<h3>Room area calculator</h3><p>Free. Add up a floor plan in square metres or feet.</p>${arrow}</a></div></div></section>
-<section class="band stone"><div class="in split"><h2>Services</h2><div class="rows">${services.slice(0, 4).map(s => `<a href="${L('services', s[0])}"><h3>${icon(ic[s[0]])}${s[1]}</h3><p>${s[2]}</p>${arrow}</a>`).join('')}</div></div></section>
-<section class="band"><div class="in"><h2>Industries</h2><div class="names">${industries.map(i => `<a href="${L('industries', i[0])}">${i[1]}</a>`).join('')}</div></div></section>
-<section class="band sky">${muggu(9, 7, 5, 'back')}<div class="in"><h2>Start small, then grow</h2>${grow}</div></section>
+<section class="hero" id="hero"><canvas id="tree" aria-hidden="true"></canvas><div class="in"><div class="say"><h1>AI and software for growing businesses</h1><p>We build AI products, assistants and 3D tools. Start with one small job and grow from there.</p>${go(L('contact'), 'Contact us', 'a')}</div></div></section>
+${trusted}
+<section class="band flush"><div class="in"><div class="top"><h2>HomeCanvas. See the home before it is built.</h2><div><p>Our first product turns a floor plan into a 3D home. Buyers follow the sunlight, try finishes and furniture, then walk through the rooms.</p><a class="more" href="${L('products', 'plan')}">See HomeCanvas ${arrow}</a></div></div>
+ <a class="shot" href="${L('products', 'plan')}" aria-label="See HomeCanvas"><img src="assets/img/homecanvas.webp" alt="HomeCanvas showing a furnished two-bedroom sample home in 3D" width="1600" height="956" loading="lazy"></a></div></section>
+<section class="band flush"><div class="in split"><h2>What we do</h2><div class="rows">${services.slice(0, 4).map(s => `<a href="${L('services', s[0])}"><h3>${icon(ic[s[0]])}${s[1]}</h3><p>${s[2]}</p>${arrow}</a>`).join('')}</div></div></section>
+<section class="band mist"><div class="in"><h2>Start small, then grow</h2>${grow}</div></section>
+<section class="band"><div class="in"><h2>AI on your terms</h2><div class="three">${terms.map(t => `<div>${icon(t[0], 'lg')}<h3>${t[1]}</h3><p>${t[2]}</p></div>`).join('')}</div></div></section>
 ${cta('Which job would you hand over first?', 'Two or three sentences are enough to begin.')}`;
 const questions = [['Do we need to know anything about AI?', 'No. Tell us about the work: who does it, how often, and where it goes wrong. If a simple form or script is the better answer, we will say so.'],
  ['Will the software make decisions on its own?', 'Only where you allow it. In our use cases, a person approves the step that carries the risk.'],
  ['Can you work with the systems we already have?', 'That is the usual starting point. We check what your current tools allow before we suggest replacing any of them.'],
  ['Who owns what you build for us?', 'We agree that in writing before work starts. For custom websites and apps, the plan is that accounts and code belong to you.']];
 
-const products = head('Products', 'We start with real estate, where a drawing has to sell a home that nobody can visit yet.', 'view-branches') + `
+const products = head('Products', 'We start with real estate, where a drawing has to sell a home that nobody can visit yet.') + `
 <section class="feature" id="products-plan"><div class="in"><div class="top"><div><span class="tag">Early version</span><h2>HomeCanvas</h2></div><div><p>See a home before it is built. Try the idea here with a sample apartment: change the floors and furniture, move the sun, then step inside.</p><p><a class="more" href="${homecanvas}" target="_blank" rel="noopener">Open HomeCanvas ${arrow}</a></p></div></div>
  <div id="stage" tabindex="0" role="application" aria-label="3D model of a sample apartment. Drag or use the arrow keys to look around."><div id="flat"></div><div id="rooms" hidden></div></div>
  <div class="dock"><fieldset><legend>View</legend><div class="seg" id="view"><button data-v="plan">Plan</button><button data-v="model">3D</button><button data-v="inside">Inside</button></div></fieldset>
@@ -75,48 +68,44 @@ const products = head('Products', 'We start with real estate, where a drawing ha
  <p class="note">Design concept with a sample building. Tap any apartment to try it.</p></div></section>
 ${cta('Have a plan you would like to see in 3D?', 'Tell us about the building and who you are selling to.')}`;
 
-const tools = head('Free tools', 'Each one does a single job, here in your browser.', 'view-trunk', 'light') + `
+const tools = head('Free tools', 'Each one does a single job, here in your browser.') + `
 <section class="band mist"><div class="in"><div class="top"><h2>Room area calculator</h2><p>Type in each room to get the total floor area in square metres and square feet. Nothing you type leaves your browser.</p></div>
  <div class="calc"><div><div class="seg" id="unit" role="group" aria-label="Units"><button data-u="m">Metres</button><button data-u="ft">Feet</button></div>
  <div class="rm cap" aria-hidden="true"><span>Room</span><span>Width</span><span>Length</span><span></span></div><div id="list"></div><button class="btn" id="add">Add a room</button></div>
  <div class="sum"><div><div id="shapes" aria-hidden="true"></div><p class="demo">Rooms drawn to the same scale, starting with our sample apartment.</p></div><div aria-live="polite"><div class="big" id="total"></div><p id="total2"></p></div></div></div></div></section>
-<section class="band"><div class="in"><div class="shelf"><a class="card wide" href="${homecanvas}" target="_blank" rel="noopener"><div><span class="tag">Early version</span><h3>HomeCanvas</h3><p>Have a floor plan? Open it as a 3D home, follow the sun through the rooms and try your own finishes.</p><span class="more">Open HomeCanvas ${arrow}</span></div><img src="assets/img/apartment.webp" alt="3D model of a sample apartment" width="1100" height="760" loading="lazy"></a></div></div></section>
 ${cta('Is there a small job you do by hand every week?', 'It might be our next tool. Tell us what it is.')}`;
 
-const servicesP = head('Services', 'Pick the closest match. We will tell you if something simpler would do.', 'view-limbs', 'light') +
+const servicesP = head('Services', 'Pick the closest match. We will tell you if something simpler would do.') +
  `<div class="band"><div class="in">${services.map(s => `<section class="svc" id="services-${s[0]}"><h2>${icon(ic[s[0]], 'lg')}${s[1]}</h2><div><p class="big-p">${s[2]}</p><ul>${s[4].map(x => `<li>${x}</li>`).join('')}</ul><p>Start with ${s[5][0].toLowerCase() + s[5].slice(1)}.</p></div></section>`).join('')}</div></div>${cta('Not sure which one you need?', 'Describe the problem and we will suggest a starting point.')}`;
 
-const industriesP = head('Industries', 'Every project starts with how your day works, not with our software.', 'view-field', 'light') +
+const industriesP = head('Industries', 'Every project starts with how your day works, not with our software.') +
  `<div class="band"><div class="in">${industries.map(s => `<section class="svc" id="industries-${s[0]}"><h2>${icon(ic[s[0]], 'lg')}${s[1]}</h2><div><p class="big-p">${s[4]}</p><ul>${s[3].map(x => `<li>${x}</li>`).join('')}</ul><p class="links">${s[5].map(x => `<a href="${L('services', x[0])}">${x[1]}</a>`).join('')}</p></div></section>`).join('')}</div></div>${cta('Your industry is not here?', 'The first conversation is the same. Tell us what a normal week looks like.')}`;
 
-const usecases = head('Use cases', 'Six jobs we can build for. These show how the work would flow. They are examples, not client results.', 'view-roots') +
+const usecases = head('Use cases', 'Six jobs we can build for. These show how the work would flow. They are examples, not client results.') +
  `<section class="band"><div class="in"><div class="chips" role="group" aria-label="Filter by industry"><button aria-pressed="true" data-k="">All</button>${industries.map(i => `<button aria-pressed="false" data-k="${i[0]}">${i[1]}</button>`).join('')}</div>${cases.map(flow).join('')}</div></section>${cta('See your own job in here?', 'Tell us where yours is different.')}`;
 
-const brand = head('Design system', `One set of rules for ${name}, so every product, page and post looks like family.`, 'view-crown') + `
+const brand = head('Design system', `One set of rules for ${name}, so every product, page and post looks like family.`) + `
 <div class="band"><div class="in">
-<section class="svc"><h2>The tree</h2><div><p class="big-p">One tree carries every story. Roots are the everyday work, the trunk is the first job, branches are products, and lights at night are software that keeps going.</p><div class="shots">${[['view-roots', 'Roots'], ['view-limbs', 'Trunk'], ['view-crown', 'Branches'], ['view-night', 'Night']].map(x => `<figure><img src="assets/img/${x[0]}.jpg" alt="" loading="lazy"><figcaption>${x[1]}</figcaption></figure>`).join('')}</div></div></section>
+<section class="svc"><h2>The tree</h2><div><p class="big-p">One tree under an open sky. It shows how we work: start small, grow from there.</p><p>Use it once on a page, and leave space around it.</p></div></section>
 <section class="svc"><h2>Mark</h2><div class="marks"><div class="m3"><svg><use href="#mark"/></svg><b>${name}</b></div><div class="m2"><svg><use href="#mark"/></svg><b>${name}</b></div></div></section>
-<section class="svc"><h2>Colours</h2><div class="cols">${[['Black', '#0B100E', '#fff', 'Text, buttons, endings'], ['White', '#FFFFFF', '#0B100E', 'Most of every page'], ['Stone', '#EEECE7', '#0B100E', 'Quiet panels'], ['Forest', '#12332A', '#fff', 'Deep backgrounds'], ['Leaf', '#2F8A55', '#fff', 'The mark'], ['Sky', '#CFE3EE', '#0B100E', 'Air and openings'], ['Coral', '#FF7759', '#0B100E', 'One small accent at a time'], ['Glow', '#5EF0B8', '#0B100E', 'Light in the dark only']].map(c => `<div style="background:${c[1]};color:${c[2]}"><b>${c[0]}</b><span>${c[1]}</span><span>${c[3]}</span></div>`).join('')}</div></section>
-<section class="svc"><h2>Type</h2><div><p class="ty">Host Grotesk</p><p>One typeface. Regular for headlines and reading, medium for names and buttons.</p><p class="ty te" lang="te">విశాఖపట్నం</p><p>Anek Telugu, for the name of our city.</p></div></section>
-<section class="svc"><h2>Muggu</h2><div><p class="big-p">At doorsteps across Andhra, the morning begins with a muggu: lines looped around a grid of dots.</p><p>It is our pattern. Use it large and faint behind quiet sections, never behind reading text.</p><div class="mug">${muggu(5, 5, 3, 'live')}${muggu(5, 5, 8, 'live')}${muggu(5, 5, 14, 'live')}</div></div></section>
-<section class="svc"><h2>Icons</h2><div><p class="big-p">Thin round lines and one solid dot, the same dot a muggu starts from.</p><div class="icons">${names.map(k => icon(k, 'lg')).join('')}</div></div></section>
-<section class="svc"><h2>Buttons and links</h2><div><div class="row"><span class="btn a">Main button</span><span class="btn b">Second button</span><span class="more">A quiet link ${arrow}</span></div><p>Solid at rest. On hover the fill turns to clear glass and the outline stays.</p></div></section>
-<section class="svc"><h2>Motion and sound</h2><div><p class="big-p">Things grow, drift or breathe. Nothing bounces.</p><p>The tree grows once per visit. Sound never starts by itself, and people who ask their device for less motion get still pictures.</p></div></section>
-<section class="svc"><h2>Words</h2><div><ul><li>Say what it does before how it works</li><li>One idea in a sentence</li><li>Call examples examples, and plans plans</li></ul></div></section>
+<section class="svc"><h2>Colours</h2><div class="cols">${[['Sky', '#CFE6F3', '#14332A', 'Openings and quiet panels'], ['White', '#FFFFFF', '#14332A', 'Most of every page'], ['Leaf', '#3C8A57', '#fff', 'The mark and small accents'], ['Forest', '#14332A', '#fff', 'Text and buttons']].map(c => `<div style="background:${c[1]};color:${c[2]}"><b>${c[0]}</b><span>${c[1]}</span><span>${c[3]}</span></div>`).join('')}</div></section>
+<section class="svc"><h2>Type</h2><div><p class="ty">Host Grotesk</p><p>One typeface. Regular for headlines and reading, medium for names and buttons.</p></div></section>
+<section class="svc"><h2>Icons</h2><div><p class="big-p">Thin round lines and one solid dot in leaf green.</p><div class="icons">${names.map(k => icon(k, 'lg')).join('')}</div></div></section>
+<section class="svc"><h2>Client logos</h2><div><p class="big-p">Black and white, in one quiet moving row.</p></div></section>
 <section class="svc"><h2>Product names</h2><div><p class="lock"><svg><use href="#mark"/></svg><b>HomeCanvas</b><span>by ${name}</span></p><p>Each product has its own plain name and says who made it. These are working names.</p></div></section></div></div>`;
 
-const contact = head('Contact', 'Tell us the job you want done. You do not need a specification.', 'view-night') + `
-<div class="band"><div class="in"><div class="ways">${[['mail', 'Email', email, email && 'mailto:' + email, 'Address coming soon'], ['linkedin', 'LinkedIn', name, linkedin, 'Page coming soon'], ['pin', place.city, place.region, '', '']].map(x => `<${x[3] ? `a href="${x[3]}"` : 'div'} class="way">${icon(x[0], 'lg')}<h2>${x[1]}</h2><p>${x[3] || !x[4] ? x[2] : x[4]}</p>${x[0] == 'pin' ? '<p><span class="clock"></span> now</p>' : ''}</${x[3] ? 'a' : 'div'}>`).join('')}</div>
+const contact = head('Contact', 'Tell us the job you want done. You do not need a specification.') + `
+<div class="band"><div class="in"><div class="ways">${[['mail', 'Email', email, email && 'mailto:' + email, 'Address coming soon'], ['linkedin', 'LinkedIn', name, linkedin, 'Page coming soon'], ['pin', place.city, place.region, '', '']].map(x => `<${x[3] ? `a href="${x[3]}"` : 'div'} class="way">${icon(x[0], 'lg')}<h2>${x[1]}</h2><p>${x[3] || !x[4] ? x[2] : x[4]}</p></${x[3] ? 'a' : 'div'}>`).join('')}</div>
 ${email ? `<section class="svc"><h2>Write to us</h2><div><form id="brief" data-to="${email}"><label>Your name<input name="who" required autocomplete="name"></label><label>Company<input name="firm" autocomplete="organization"></label><label>The job<textarea name="job" rows="5" required></textarea></label><button class="btn a">Write the email</button></form></div></section>
 ` : ''}<section class="svc"><h2>Useful to include</h2><div><ul><li>What someone does today, and how often</li><li>Where it is slow, costly or easy to get wrong</li><li>Which systems it touches</li><li>When it needs to work</li></ul><p><a href="${L('brochure')}">Read the company brochure</a> first, if you like.</p></div></section>
 <section class="svc"><h2>Common questions</h2><div class="faq">${questions.map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></section></div></div>`;
 
-const about = `<section class="phead dark coastal" data-tone="dark"><canvas class="coast" data-kind="dawn" aria-hidden="true"></canvas><div class="in"><p class="te" lang="te">విశాఖపట్నం</p><h1>Proudly built in ${place.short}</h1><p>A software company on the east coast of India, making products for businesses anywhere.</p></div></section>
-<div class="band"><div class="in"><section class="svc"><h2>Who we are</h2><div><p class="big-p">${name} is based in ${place.city}, the port city most people call ${place.short}. We design and build our own AI products, and we use the same skills to help other companies.</p></div></section>
+const about = head('About', 'We make AI products, and use the same skills to help other companies.') + `
+<div class="band"><div class="in"><section class="svc"><h2>Who we are</h2><div><p class="big-p">${name} is a software company in ${place.city}, India. We work with businesses there and abroad.</p></div></section>
 <section class="svc"><h2>How we think</h2><div class="rows">${[['seed', 'Start with one job', 'A small piece that works says more than a long plan.'], ['person', 'Keep a person in charge', 'Software prepares the work. People approve what matters.'], ['chat', 'Say it plainly', 'If you need a dictionary to buy it, we wrote it badly.']].map(x => `<div><h3>${icon(x[0])}${x[1]}</h3><p>${x[2]}</p></div>`).join('')}</div></section>
-<section class="svc"><h2>What we make</h2><div><p class="big-p">Products first, starting with HomeCanvas for people who buy and sell homes. Then assistants, automations, websites and apps for the companies we work with.</p><p class="links"><a href="${L('products')}">Products</a><a href="${L('services')}">Services</a><a href="${L('brochure')}">Company brochure</a></p></div></section></div></div>${clientList}${cta('Tell us what slows you down', 'We will say what we would try first.')}`;
+<section class="svc"><h2>What we make</h2><div><p class="big-p">Products first, starting with HomeCanvas for people who buy and sell homes. Then assistants, automations, websites and apps for the companies we work with.</p><p class="links"><a href="${L('products')}">Products</a><a href="${L('services')}">Services</a><a href="${L('brochure')}">Company brochure</a></p></div></section></div></div>${trusted}${cta('Tell us what slows you down', 'We will say what we would try first.')}`;
 
-const brochure = head('Company brochure', 'Everything we offer on a few pages. Show it in a meeting, or save it as a PDF.', 'view-field', 'light') + `
+const brochure = head('Company brochure', 'Everything we offer on a few pages. Show it in a meeting, or save it as a PDF.') + `
 <div class="band sheet"><div class="in"><p class="noprint"><button class="btn a" id="print">Save as PDF or print</button></p>
 <section class="svc"><h2>In one sentence</h2><div><p class="big-p">${name} builds AI products, assistants and 3D tools that take routine work off a growing team.</p></div></section>
 <section class="svc"><h2>Products</h2><div class="rows">${[['HomeCanvas', 'Early version. Turns a floor plan into a 3D home with sunlight, finishes and furniture. For developers, agents and home buyers.'], ['Sales tablet', 'Planned. The same homes in the sales office, on a tablet.'], ['Room area calculator', 'Free. Adds up a floor plan in square metres or feet.']].map(x => `<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div></section>
