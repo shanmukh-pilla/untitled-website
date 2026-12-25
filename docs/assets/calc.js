@@ -1,5 +1,6 @@
 /* Room area calculator */
 window.startCalc=()=>{
+if(!document.querySelector('#list'))return;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],press=(q,f)=>$$(q).forEach(b=>b.setAttribute('aria-pressed',f(b)));
 /* ---------- Area calculator ---------- */
 const FT=.3048;let unit='m',rooms=[['Living',6.4,4.8],['Kitchen',3.8,3.2],['Bath',2.6,3.2],['Study',5.6,4.2],['Bedroom',5.6,3.8]];
@@ -19,4 +20,14 @@ const shapesRO=new ResizeObserver(sum);shapesRO.observe($('#shapes'));
 
 const hot=window.claude?.hot,boot=d=>{if(d?.rooms){rooms=d.rooms;unit=d.unit}list()};
 hot?.snapshot?.(()=>({rooms,unit}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+};
+
+/* Flooring and repeat work calculators */
+window.startSums=()=>{
+const $=s=>document.querySelector(s),num=q=>Math.max(0,parseFloat($(q).value.replace(',','.'))||0),fmt=(n,d=0)=>n.toLocaleString('en',{maximumFractionDigits:d});
+const on=(box,f)=>{if($(box)){$(box).addEventListener('input',f);f()}};
+const cells=(box,n,cls='')=>{const e=$(box),k=Math.min(n,240);e.replaceChildren(...Array.from({length:k},(_,i)=>{const d=document.createElement('i');d.style.setProperty('--i',i);if(cls&&i>=cls)d.className='x';return d}))};
+on('#floorcalc',()=>{const a=num('#fa'),p=num('#fp'),w=num('#fw'),c=num('#fc'),need=a*(1+w/100),n=p?Math.ceil(need/p-1e-9):0,base=p?Math.ceil(a/p-1e-9):0;
+  $('#fr').textContent=n?`${fmt(n)} pack${n==1?'':'s'}`:'0 packs';$('#fr2').textContent=n?`${fmt(need,1)} m² with the extra, so about ${fmt(n*p-a,1)} m² left for cuts.${c?` Total price: ${fmt(n*c,2)}.`:''}`:'Enter an area and a pack size.';cells('#packs',n,base)});
+on('#workcalc',()=>{const h=num('#wm')*num('#wt')*num('#wp')*num('#ww')/60,d=h/8;$('#wr').textContent=`${fmt(h)} hours`;$('#wr2').textContent=`About ${fmt(d,d<10?1:0)} working days of 8 hours, every year. Each square is one day.`;cells('#days',Math.round(d))});
 };

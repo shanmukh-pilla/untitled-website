@@ -31,7 +31,7 @@ const S={floor:0,set:0,view:'plan',unit:'3B',room:'Living'};
 
 /* ---------- Flat plan, used by the tablet and as the fallback ---------- */
 const planSVG=(col,flip)=>`<svg viewBox="-.4 -.4 12.8 10.1" role="img" aria-label="Floor plan with living room, kitchen, bath, study and bedroom"><g ${flip?'transform="translate(12 0) scale(-1 1)"':''}><rect x="-.12" y="8" width="6.64" height="1.4" fill="#e3eeec"/><rect width="12" height="8" fill="${col}"/><rect x="3.8" width="2.6" height="3.2" fill="#e4eef2"/>${pieces.filter(p=>p.k!='wall'||(p.y0==0&&p.y1==TOP)).map(p=>`<rect x="${p.x-p.w/2}" y="${p.z-p.d/2}" width="${p.w}" height="${p.d}" fill="${p.k=='wall'?'#14332a':p.k=='rail'?'#6f8a80':'#5aa3c4'}"/>`).join('')}${DOORS.map(([x,z,cx,cz,ox,oz,w])=>`<path d="M${x+cx*w} ${z+cz*w}A${w} ${w} 0 0 ${cx*oz-cz*ox>0?1:0} ${x+ox*w} ${z+oz*w}L${x} ${z}" fill="none" stroke="#14332a" stroke-width=".06"/>`).join('')}</g>${ROOMS.map(([n,a,b,c,d])=>{const m=(a+c)/2;return`<text x="${flip?12-m:m}" y="${(b+d)/2+.15}" text-anchor="middle" font-size=".5" font-weight="600" fill="#14332a" stroke="#fff" stroke-opacity=".75" stroke-width=".16" paint-order="stroke">${n}</text>`}).join('')}</svg>`;
-$('#flat').innerHTML=planSVG('#fff');
+if($('#flat'))$('#flat').innerHTML=planSVG('#fff');
 
 /* ---------- 3D ---------- */
 let apply3D=()=>{},go=()=>{},goRoom=()=>{},has3D=false;
@@ -135,8 +135,8 @@ $('#flat').remove();has3D=true};
 /* ---------- Controls ---------- */
 const press=(sel,f)=>$$(sel).forEach(b=>b.setAttribute('aria-pressed',f(b)));
 $$('.floors').forEach(d=>d.innerHTML=FLOORS.map((f,i)=>`<button data-f="${i}" aria-label="${f.n}" title="${f.n}" style="background:${f.c}"></button>`).join(''));
-$('#sets').innerHTML=SETS.map((f,i)=>`<button data-s="${i}" aria-label="${f.n}" title="${f.n}" style="background:${f.none?'linear-gradient(135deg,#fff 46%,#14332a 46% 54%,#fff 54%)':`linear-gradient(90deg,${f.a} 50%,${f.b} 50%)`}"></button>`).join('');
-$('#rooms').innerHTML=['Living','Kitchen','Study','Bedroom'].map(n=>`<button data-r="${n}">${n}</button>`).join('');
+if($('#sets'))$('#sets').innerHTML=SETS.map((f,i)=>`<button data-s="${i}" aria-label="${f.n}" title="${f.n}" style="background:${f.none?'linear-gradient(135deg,#fff 46%,#14332a 46% 54%,#fff 54%)':`linear-gradient(90deg,${f.a} 50%,${f.b} 50%)`}"></button>`).join('');
+if($('#rooms'))$('#rooms').innerHTML=['Living','Kitchen','Study','Bedroom'].map(n=>`<button data-r="${n}">${n}</button>`).join('');
 
 /* tablet building: floors 1 to 6, apartments A to C */
 const FL=6,taken={'1A':1,'2C':1,'4B':1,'5A':1,'6C':1};
@@ -144,18 +144,18 @@ const tower=()=>{let s='';for(let f=1;f<=FL;f++)for(let c=0;c<3;c++){const id=f+
   s+=`<g class="unit" data-id="${id}" tabindex="0" role="button" aria-pressed="${on}" aria-label="Apartment ${id}, ${sold?'reserved':'available'}"><rect class="hit" x="${x}" y="${y}" width="92" height="52" fill="${on?'#3c8a57':sold?'#cbd8d4':'#fff'}"/><rect x="${x+9}" y="${y+9}" width="42" height="35" fill="${on?'#ffb41f':sold?'#a4b5ae':'#6fb4d4'}"/><path d="M${x+30} ${y+9}v35" stroke="${on?'#3c8a57':'#fff'}" stroke-width="2.5"/><path d="M${x+9} ${y+44}l18-35h12l-18 35z" fill="#fff" opacity=".3"/><rect x="${x+3}" y="${y+36}" width="54" height="13" fill="${on?'#2c6f45':'#35564b'}" opacity=".8"/><text x="${x+73}" y="${y+32}" text-anchor="middle" font-size="16" font-weight="700" fill="${on?'#fff':'#14332a'}">${id}</text></g>`}
   $('#tower').innerHTML=`<svg viewBox="0 0 410 470"><circle cx="338" cy="44" r="22" fill="#fff"/><path d="M0 300c50-34 90-20 130-44s90-6 140-30 100-10 140-20v240H0z" fill="#9ccbe2"/><rect x="50" y="52" width="312" height="368" fill="#35564b"/><path d="M362 52l26 18v350h-26z" fill="#223d34"/><rect x="42" y="42" width="328" height="13" fill="#14332a"/><rect x="120" y="22" width="76" height="20" fill="#5d8272"/>${s}<rect y="418" width="410" height="52" fill="#5c8a4e"/><path d="M174 470l14-52h42l14 52z" fill="#e4e7df"/><g fill="#2f6a3a"><ellipse cx="26" cy="400" rx="24" ry="32"/><ellipse cx="392" cy="406" rx="20" ry="26"/></g></svg>`};
 const sync=()=>{press('#view button',b=>b.dataset.v==S.view);press('.floors button',b=>b.dataset.f==S.floor);press('#sets button',b=>b.dataset.s==S.set);press('#rooms button',b=>b.dataset.r==S.room);
-  $$('.fname').forEach(e=>e.textContent=FLOORS[S.floor].n);$('#sname').textContent=SETS[S.set].n;$('#rooms').hidden=S.view!='inside';
+  $$('.fname').forEach(e=>e.textContent=FLOORS[S.floor].n);if($('#stage')){$('#sname').textContent=SETS[S.set].n;$('#rooms').hidden=S.view!='inside'}if(!$('#tower'))return;
   $('#uname').textContent='Apartment '+S.unit;$('#umeta').textContent=`Floor ${S.unit[0]}, two rooms plus living, 96 m². ${taken[S.unit]?'Reserved':'Available'}.`;$('#uplan').innerHTML=planSVG(FLOORS[S.floor].c,S.unit[1]=='C')};
 document.addEventListener('click',e=>{const b=e.target.closest('button,.unit');if(!b)return;const d=b.dataset;
-  if(d.f){S.floor=+d.f;apply3D()}else if(d.s){S.set=+d.s;apply3D()}
+  if(d.f){S.floor=+d.f;if(has3D)apply3D()}else if(d.s){S.set=+d.s;if(has3D)apply3D()}
   else if(d.v){if(!has3D||S.view==d.v)return;S.view=d.v;go()}
   else if(d.r){S.room=d.r;goRoom(d.r)}
   else if(d.id){pick(d.id);return}
-  else if(b.id=='open3d'){$('#stage').scrollIntoView({block:'center'});if(has3D){S.view='model';go()}}else return;sync()});
+  else return;sync()});
 const pick=id=>{S.unit=id;tower();sync();$(`[data-id="${id}"]`).focus({preventScroll:true})};
-$('#tower').addEventListener('keydown',e=>{const u=e.target.closest('.unit');if(u&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(u.dataset.id)}});
+$('#tower')?.addEventListener('keydown',e=>{const u=e.target.closest('.unit');if(u&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(u.dataset.id)}});
 
-tower();sync();
-try{boot3D();apply3D();setTimeout(()=>{if(S.view=='plan'){S.view='model';sync();go(2600)}},still?0:1100)}
+const has=q=>!!$(q);if(has('#tower'))tower();sync();
+if(has('#stage'))try{boot3D();apply3D();setTimeout(()=>{if(S.view=='plan'){S.view='model';sync();go(2600)}},still?0:1100)}
 catch(e){console.warn('3D view unavailable',e);$('#view').closest('fieldset').hidden=true;$('#sets').closest('fieldset').hidden=true;$('.demo').textContent='This browser cannot show the 3D view, so here is the plan of the sample apartment.'}
 };
