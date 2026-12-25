@@ -80,18 +80,3 @@ window.lines = (cv, kind, opt = {}) => {
   return api;
 };
 
-/* the closing panel: mountain ridges in fine lines, with soft shading that fades into the next valley. field(canvas, still) -> { size, draw } */
-window.field = (cv, still) => {
-  const g = cv.getContext('2d'), cl = v => Math.max(0, Math.min(1, v)), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x) }, rnd = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v) }, noise = x => { const i = Math.floor(x), f = x - i; return rnd(i) + (rnd(i + 1) - rnd(i)) * f * f * (3 - 2 * f) }; let W = 1, H = 1, D = 1, ink = still ? 1 : 0, last = 0;
-  /* base height, relief, width of a mountain, start */
-  const RIDGES = [[.50, .40, 3.400, 11.300], [.64, .34, 2.900, 47.200], [.78, .26, 2.500, 83.700], [.92, .18, 2.100, 21.600]];
-  const height = (i, u) => { const [, , f, s] = RIDGES[i], x = u * f * (W < 700 ? .62 : 1) + s; return (1 - Math.abs(2 * noise(x) - 1)) * .62 + noise(x * 2.300 + 9) * .26 + noise(x * 6.100 + 3) * .085 + noise(x * 15 + 5) * .035 };
-  const y = (i, x, t) => { const [b, r] = RIDGES[i], tall = W < 700, u = x / W, rise = tall ? 1 : sm(.24, .86, u); return H * (tall ? .56 + (b - .4) * .8 + r * .16 : 1.060 - (1.060 - b) * (.10 + .90 * rise) + r * .32) - height(i, u + t / 260000 * (1 + i * .5)) * r * H * (tall ? .52 : .86) * (tall ? 1 : .16 + .84 * rise) };
-  return { size(w, h, d) { W = w; H = h; D = d; cv.width = w * d; cv.height = h * d }, go() {},
-    draw(t, jump) { const dt = Math.max(0, Math.min(.05, (t - last) / 1000)); last = t; ink = jump ? 1 : Math.min(1, ink + dt / 2.200); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.lineJoin = g.lineCap = 'round'; const S = 4, X = []; for (let x = -S; x <= W + S; x += S) X.push(x);
-      RIDGES.forEach(([b, r], i) => { const p = X.map(x => y(i, x, t)), show = cl(ink * 2.400 - i * .35), end = Math.ceil(X.length * cl(ink * 1.700 - i * .16)), top = Math.min(...p), trace = (o, n) => { g.beginPath(); for (let j = 0; j < n; j++) j ? g.lineTo(X[j], p[j] + o) : g.moveTo(X[j], p[j] + o) };
-        trace(0, X.length); g.lineTo(W + 9, H + 9); g.lineTo(-9, H + 9); g.closePath(); const c = g.createLinearGradient(0, top, 0, Math.min(H * 1.050, top + H * .52)), tone = ['120,196,190', '104,190,160', '88,178,134', '72,164,112'][i]; c.addColorStop(0, `rgba(${tone},.62)`); c.addColorStop(.55, `rgba(${tone},.26)`); c.addColorStop(1, `rgba(${tone},.10)`); g.globalAlpha = show; g.fillStyle = c; g.fill();
-        /* the side in shadow */
-        g.save(); g.clip(); g.beginPath(); for (let j = 1; j < X.length; j++) { const d = p[j] - p[j - 1]; if (d > 0) { const a = cl(d / 5); g.moveTo(X[j], p[j]); g.lineTo(X[j] - 26, p[j] + H * (.05 + .13 * a)) } } g.strokeStyle = 'rgba(16,74,70,.055)'; g.lineWidth = S * 1.400; g.stroke(); g.restore();
-        const l = g.createLinearGradient(0, 0, W, 0); l.addColorStop(0, 'rgba(240,253,247,.12)'); l.addColorStop(.45, 'rgba(240,253,247,.55)'); l.addColorStop(1, 'rgba(240,253,247,.85)'); trace(0, end); g.strokeStyle = l; g.lineWidth = 1.150; g.stroke(); g.globalAlpha = show * .3; for (const o of [11, 25]) { trace(o, end); g.lineWidth = .8; g.stroke() } g.globalAlpha = 1 }) } };
-};
