@@ -16,3 +16,6 @@ const set = {
 export const icon = (k, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="${set[k][0]}"/><circle cx="${set[k][1]}" cy="${set[k][2]}" r="1.500"/></svg>`;
 export const names = Object.keys(set).filter(k => !['talk', 'check'].includes(k));
 
+
+// the bare drawings, for the canvas on the home page: path, dot x, dot y
+export const shapes = k => Object.fromEntries(k.map(x => [x, set[x]]));
