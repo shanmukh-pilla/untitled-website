@@ -221,7 +221,7 @@ footer{padding:clamp(40px,4.600vw,64px) var(--side) 28px;border-top:1px solid va
 #film{width:min(1180px,94vw);max-width:none;max-height:none;margin:auto;padding:0;border:0;border-radius:22px;overflow:visible;background:#000;box-shadow:0 60px 120px -40px #0d2a26}#film::backdrop{background:#eaf5fbcc;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#film video{display:block;width:100%;aspect-ratio:16/9;border-radius:22px;background:#e9f5fb}#shut{position:absolute;right:0;top:-56px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:var(--ink);font-size:26px;line-height:1;box-shadow:0 0 0 1px #14332a1a}#film[open]{animation:rise .4s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.97)}}
 /* A solid header while a menu is open */
 header:has(nav button[aria-expanded=true]),header.open{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 1px 0 #14332a14}.here>div{background:#fff!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-@media(max-height:760px) and (min-width:701px){.view{height:min(27vw,41%)}}@media(max-width:480px){#intro div{font-size:40px;gap:13px}#intro svg{width:43px;height:44px}}
+@media(max-height:760px) and (min-width:701px){.view{height:min(27vw,37%)}}@media(max-width:480px){#intro div{font-size:40px;gap:13px}#intro svg{width:43px;height:44px}}
 /* The smallest phones */
 @media(max-width:350px){.pbar .btn{display:none}.tiles,.grid6{grid-template-columns:minmax(0,1fr)}.grid6 a{min-height:170px}.live .seg button{padding:2px 7px;font-size:13px}.marks b,.marks svg{font-size:15px}.rm{grid-template-columns:minmax(0,1fr) 56px 56px 34px}.rm input{padding-inline:6px;font-size:15px}}
 /* The guided presentation */
