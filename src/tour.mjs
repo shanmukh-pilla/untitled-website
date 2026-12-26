@@ -2,9 +2,10 @@
 // step: [part of the page, title, spoken text]. In the text, {x} highlights x at that word and {!x} presses it, as a presenter would.
 export const next = { home: 'products', products: 'homecanvas', homecanvas: 'salestablet', salestablet: 'tools', tools: 'services', roomarea: 'flooring', flooring: 'worktime', worktime: 'services', services: 'industries', industries: 'usecases', usecases: 'about', about: 'contact', brochure: 'contact', brand: 'contact' };
 const li = (s, n) => `${s}:nth-child(${n})`;
+export const welcome = 'Welcome to Untitled.';
 export const tour = {
  home: [
-  ['#hero', 'Introduction', 'Welcome to Untitled. We develop AI products, solutions and tools that work with the systems your teams already use, and keep your people in control. Let me take you through the page.'],
+  ['#hero', 'Introduction', 'We develop AI products, solutions and tools that work with the systems your teams already use, and keep your people in control. Let me take you through the page.'],
   ['.trust', 'Our clients', 'This is a selection of our clients, across construction, technology, training and events.'],
   ['.promise', 'Where we focus', `Our work brings three capabilities together. {${li('.caps>*', 1)}}Conversational AI understands each request and responds to it. {${li('.caps>*', 2)}}Process automation keeps your systems up to date. {${li('.caps>*', 3)}}And spatial computing turns a floor plan into a home that people can explore.`],
   ['#home-products', 'Our products', `{${li('.pcard', 1)}}HomeCanvas transforms a floor plan into an interactive 3D home, and an early version is available today. {${li('.pcard', 2)}}Sales tablet, our next product, will present an entire development on one screen. {.agents}And our AI agents receive calls, emails, quotes and forms, and prepare the work for your approval.`],

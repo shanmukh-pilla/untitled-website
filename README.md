@@ -16,7 +16,7 @@ Static site, no dependencies. Edit, then run `node build.mjs`.
 
 - `src/assets/flow.js`: icon scenes in outlines, on the AI agents card and in the company video.
 - `tools/film.html`, `tools/film.mjs`: the company video. `node tools/film.mjs` draws it again after a change.
-- `tools/mountains.html`: draws the mountain landscape of the home page.
+- `src/assets/town.js`: the 3D town in outline on the home page and in the video (three.js).
 
 ## Guided presentation
 The text of each page is in `src/tour.mjs`. After a change, run `python tools/tour.py <folder with the Kokoro voice model>` to record the changed clips, then `node build.mjs`.
